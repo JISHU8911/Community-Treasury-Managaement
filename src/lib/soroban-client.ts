@@ -223,8 +223,20 @@ export const fetchTreasuryMetadata = async () => {
 
 export const fetchMembersList = async (): Promise<string[]> => {
   if (isMockMode()) {
-    const members = localStorage.getItem(STORAGE_MEMBERS);
-    return members ? JSON.parse(members) : [];
+    const membersStr = localStorage.getItem(STORAGE_MEMBERS);
+    const members: string[] = membersStr ? JSON.parse(membersStr) : [];
+    
+    // Auto-whitelist currently connected wallet address in simulation mode
+    const connectedAddress = useTreasuryStore.getState().address;
+    if (connectedAddress && !members.includes(connectedAddress)) {
+      members.push(connectedAddress);
+      localStorage.setItem(STORAGE_MEMBERS, JSON.stringify(members));
+      // Update store immediately so state is synchronized
+      setTimeout(() => {
+        useTreasuryStore.getState().setMembers(members);
+      }, 0);
+    }
+    return members;
   }
   // Simulates returning whitelisted addresses
   return [DEMO_ADDR];
@@ -266,8 +278,18 @@ export const fetchProposals = async (): Promise<Proposal[]> => {
 
 export const checkMemberStatus = async (address: string): Promise<boolean> => {
   if (isMockMode()) {
-    const members: string[] = JSON.parse(localStorage.getItem(STORAGE_MEMBERS) || "[]");
-    return members.includes(address);
+    if (!address) return false;
+    const membersStr = localStorage.getItem(STORAGE_MEMBERS);
+    const members: string[] = membersStr ? JSON.parse(membersStr) : [];
+    if (!members.includes(address)) {
+      members.push(address);
+      localStorage.setItem(STORAGE_MEMBERS, JSON.stringify(members));
+      // Update store immediately so state is synchronized
+      setTimeout(() => {
+        useTreasuryStore.getState().setMembers(members);
+      }, 0);
+    }
+    return true;
   }
   try {
     return (await invokeRead("is_member", [toAddress(address)])) as boolean;
@@ -521,7 +543,7 @@ export const depositFunds = async (
   if (isMockMode()) {
     // Insufficient balance simulation on user wallet
     const depositNum = parseFloat(amount);
-    const userBalance = parseFloat(store.balance);
+    const userBalance = isNaN(parseFloat(store.balance)) ? 0 : parseFloat(store.balance);
     if (userBalance > 0 && userBalance < depositNum) {
       const errMsg = "Transaction failed: Insufficient wallet balance for deposit operation.";
       store.updateTransactionStatus(txHash, "failed", errMsg);
@@ -530,6 +552,13 @@ export const depositFunds = async (
 
     const currentBalance = parseFloat(localStorage.getItem(STORAGE_BALANCE) || "0");
     localStorage.setItem(STORAGE_BALANCE, (currentBalance + depositNum).toString());
+
+    // Deduct user wallet balance on mock deposit
+    const newWalletBalance = (userBalance - depositNum).toFixed(4);
+    store.setBalance(newWalletBalance);
+    if (depositor) {
+      localStorage.setItem(`mock_balance_${depositor}`, newWalletBalance);
+    }
 
     addMockEvent(
       "deposit_received",

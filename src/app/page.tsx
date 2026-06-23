@@ -4,13 +4,16 @@ import React from "react";
 import Link from "next/link";
 import { useProposals, useTreasuryBalance, useTreasuryMetadata } from "../hooks/use-treasury";
 import { useStellarWallet } from "../hooks/use-stellar-wallet";
-import { Coins, Users, Vote, ShieldCheck, ChevronRight, ShieldX, HelpCircle } from "lucide-react";
+import { Coins, Users, Vote, ShieldCheck, ChevronRight, ShieldX, HelpCircle, ArrowDownLeft } from "lucide-react";
 
 export default function HomePage() {
-  const { address } = useStellarWallet();
-  const { data: proposals, isLoading: proposalsLoading } = useProposals();
-  const { data: balance, isLoading: balanceLoading } = useTreasuryBalance();
-  const { data: meta, isLoading: metaLoading } = useTreasuryMetadata();
+  const address = useStellarWallet().address;
+  const proposals = useProposals().data;
+  const proposalsLoading = useProposals().isLoading;
+  const balance = useTreasuryBalance().data;
+  const balanceLoading = useTreasuryBalance().isLoading;
+  const meta = useTreasuryMetadata().data;
+  const metaLoading = useTreasuryMetadata().isLoading;
 
   const isMember = address && meta?.members?.includes(address);
 
@@ -47,8 +50,7 @@ export default function HomePage() {
     <div className="flex flex-col gap-8 animate-fade-in">
       
       {/* Hero Welcome banner */}
-      <div className="rounded-3xl glass-panel p-8 md:p-10 border border-white/5 relative overflow-hidden bg-gradient-to-br from-[#0c1020]/90 to-[#06080f]/90">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-violet-500/10 rounded-full filter blur-[80px]" />
+      <div className="rounded-3xl glass-panel p-8 md:p-10 border border-white/5 relative overflow-hidden bg-[#0c1020]">
         
         <div className="max-w-2xl flex flex-col gap-4 relative z-10">
           <span className="text-xs text-violet-400 font-bold uppercase tracking-wider bg-violet-500/10 border border-violet-500/20 px-3 py-1 rounded-full w-fit">
@@ -65,10 +67,17 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3.5 mt-2">
             <Link
               href="/treasury"
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 transition-all border border-violet-500/20 shadow-lg shadow-violet-950/20"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 transition-all border border-violet-500/20 shadow-lg shadow-violet-950/20"
             >
               Explore proposals
               <ChevronRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/deposit"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all border border-emerald-500/20 shadow-lg shadow-emerald-950/20"
+            >
+              Deposit reserves
+              <ArrowDownLeft className="w-4 h-4" />
             </Link>
             <Link
               href="/wallet"
@@ -137,6 +146,15 @@ export default function HomePage() {
                 <span className="text-xs text-gray-400 block mt-1">
                   {stat.desc}
                 </span>
+                {stat.label === "Treasury Holdings" && (
+                  <Link
+                    href="/deposit"
+                    className="mt-3 flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 w-fit transition-colors group"
+                  >
+                    Deposit reserves
+                    <ArrowDownLeft className="w-3 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+                )}
               </div>
             </div>
           );

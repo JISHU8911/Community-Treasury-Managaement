@@ -190,7 +190,7 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border border-violet-500/30 shadow-lg shadow-violet-950/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 border border-violet-500/30 shadow-lg shadow-violet-950/20 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <>

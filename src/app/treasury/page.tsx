@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useProposals, useTreasuryBalance, useTreasuryMetadata, useDepositFunds } from "../../hooks/use-treasury";
+import Link from "next/link";
+import { useProposals, useTreasuryBalance, useTreasuryMetadata } from "../../hooks/use-treasury";
 import { useStellarWallet } from "../../hooks/use-stellar-wallet";
 import { useTreasuryStore } from "../../lib/store";
 import ProposalCard from "../../components/ProposalCard";
-import ProposalModal from "../../components/ProposalModal";
-import { Plus, Coins, ShieldAlert, Layers, Loader, ArrowDownLeft, ExternalLink, HelpCircle, RefreshCw } from "lucide-react";
+import { Plus, Coins, ShieldAlert, Layers, ArrowDownLeft, ExternalLink, HelpCircle, RefreshCw } from "lucide-react";
 
 export default function TreasuryPage() {
   const { address } = useStellarWallet();
@@ -16,83 +16,12 @@ export default function TreasuryPage() {
   const { data: proposals, isLoading: proposalsLoading, refetch: refetchProposals } = useProposals();
   const { data: balance, isLoading: balanceLoading } = useTreasuryBalance();
   const { data: meta, isLoading: metaLoading } = useTreasuryMetadata();
-  const depositMutation = useDepositFunds();
 
   // Component States
   const [filter, setFilter] = useState<"all" | "active" | "executed" | "rejected">("all");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [depositAmount, setDepositAmount] = useState("");
-  const [depositing, setDepositing] = useState(false);
 
   const isMember = address && meta?.members?.includes(address);
   const isMock = process.env.NEXT_PUBLIC_MOCK_BLOCKCHAIN === "true" || !process.env.NEXT_PUBLIC_CONTRACT_ID || process.env.NEXT_PUBLIC_CONTRACT_ID === "CCDAO_TREASURY_MOCK_CONTRACT_ID";
-
-  const handleDeposit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!address) {
-      addToast({
-        title: "Wallet Required",
-        description: "Please connect your Stellar wallet to deposit funds.",
-        type: "error",
-      });
-      return;
-    }
-
-    const numAmt = parseFloat(depositAmount);
-    if (isNaN(numAmt) || numAmt <= 0) {
-      addToast({
-        title: "Invalid Amount",
-        description: "Please specify a positive XLM amount to deposit.",
-        type: "error",
-      });
-      return;
-    }
-
-    setDepositing(true);
-    try {
-      await depositMutation.mutateAsync({
-        depositor: address,
-        amount: depositAmount,
-      });
-
-      addToast({
-        title: "Reserves Funded",
-        description: `Successfully deposited ${depositAmount} XLM into treasury reserves.`,
-        type: "success",
-      });
-      setDepositAmount("");
-    } catch (err: any) {
-      addToast({
-        title: "Deposit Failed",
-        description: err?.message || "Failed to process deposit transaction.",
-        type: "error",
-      });
-    } finally {
-      setDepositing(false);
-    }
-  };
-
-  const handleCreateClick = () => {
-    if (!address) {
-      addToast({
-        title: "Wallet Required",
-        description: "Please connect your wallet to submit a proposal.",
-        type: "error",
-      });
-      return;
-    }
-
-    if (!isMember) {
-      addToast({
-        title: "Access Denied",
-        description: "Only whitelisted community members can submit proposals.",
-        type: "error",
-      });
-      return;
-    }
-
-    setModalOpen(true);
-  };
 
   // Filter proposals
   const now = Math.floor(Date.now() / 1000);
@@ -117,13 +46,13 @@ export default function TreasuryPage() {
             Submit grant applications, cast votes on active funding proposals, and monitor contract assets.
           </p>
         </div>
-        <button
-          onClick={handleCreateClick}
-          className="flex items-center gap-1.5 px-5 py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border border-violet-500/20 shadow-lg shadow-violet-950/20 w-fit shrink-0 transition-all active:scale-95"
+        <Link
+          href="/treasury/create"
+          className="flex items-center gap-1.5 px-5 py-3 rounded-xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 border border-violet-500/20 shadow-lg shadow-violet-950/20 w-fit shrink-0 transition-all active:scale-95 cursor-pointer animate-fade-in"
         >
           <Plus className="w-4 h-4" />
           Create Proposal
-        </button>
+        </Link>
       </div>
 
       {/* Grid Layout */}
@@ -241,49 +170,23 @@ export default function TreasuryPage() {
             </div>
           </div>
 
-          {/* Deposit panel */}
-          <div className="rounded-2xl glass-panel p-6 border border-white/5 bg-[#0e1222]/30 flex flex-col gap-4">
+          {/* Deposit Info CTA Panel */}
+          <div className="rounded-2xl glass-panel p-6 border border-white/5 bg-[#0e1222]/30 flex flex-col gap-4 relative overflow-hidden">
             <h3 className="font-bold text-sm text-gray-200 flex items-center gap-1.5">
               <ArrowDownLeft className="w-4 h-4 text-emerald-400" />
               Deposit Treasury Reserves
             </h3>
             <p className="text-[11px] text-gray-400 leading-relaxed">
-              Anyone can fund the community treasury. Enter an amount of native XLM to transfer from your wallet directly into the contract reserve pool.
+              Anyone can fund the community treasury. Transfer native Stellar XLM tokens from your connected wallet directly into the contract reserve pool.
             </p>
 
-            <form onSubmit={handleDeposit} className="flex flex-col gap-3.5 mt-1">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                  Amount (XLM)
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="number"
-                    placeholder="250"
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(e.target.value)}
-                    className="w-full pl-4 pr-12 py-2.5 rounded-xl text-sm font-semibold glass-input"
-                    disabled={depositing}
-                  />
-                  <span className="absolute right-4 text-xs font-bold text-gray-500">XLM</span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={depositing}
-                className="w-full flex items-center justify-center gap-1.5 py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-500/20 shadow-lg shadow-emerald-950/20 transition-all disabled:opacity-50"
-              >
-                {depositing ? (
-                  <>
-                    <Loader className="w-3.5 h-3.5 animate-spin" />
-                    Depositing...
-                  </>
-                ) : (
-                  "Deposit Funds"
-                )}
-              </button>
-            </form>
+            <Link
+              href="/deposit"
+              className="w-full flex items-center justify-center gap-1.5 py-3 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 border border-emerald-500/20 shadow-lg shadow-emerald-950/20 transition-all text-center cursor-pointer"
+            >
+              <ArrowDownLeft className="w-3.5 h-3.5" />
+              Deposit Funds
+            </Link>
           </div>
 
           {/* Whitelist Alert */}
@@ -302,9 +205,6 @@ export default function TreasuryPage() {
         </div>
 
       </div>
-
-      {/* Creation Modal */}
-      <ProposalModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
 
     </div>
   );

@@ -163,7 +163,7 @@ export default function WalletPage() {
               <button
                 onClick={connect}
                 disabled={isConnecting}
-                className="px-6 py-3 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border border-violet-500/30 rounded-xl transition-all shadow-md shadow-violet-950/20 shrink-0"
+                className="px-6 py-3 text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 border border-violet-500/30 rounded-xl transition-all shadow-md shadow-violet-950/20 shrink-0"
               >
                 {isConnecting ? "Awaiting Selection..." : "Connect Wallet"}
               </button>

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStellarWallet } from "../hooks/use-stellar-wallet";
-import { Coins, LayoutDashboard, Vote, Activity, History, Wallet, Check, AlertCircle } from "lucide-react";
+import { Coins, LayoutDashboard, Vote, Activity, History, Wallet, Check, AlertCircle, ArrowDownLeft } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -19,6 +19,7 @@ export default function Navbar() {
   const navLinks = [
     { name: "Overview", href: "/", icon: LayoutDashboard },
     { name: "Treasury proposals", href: "/treasury", icon: Vote },
+    { name: "Deposit reserves", href: "/deposit", icon: ArrowDownLeft },
     { name: "Activity feed", href: "/activity", icon: Activity },
     { name: "Transactions", href: "/transactions", icon: History },
     { name: "Wallet settings", href: "/wallet", icon: Wallet },
@@ -100,7 +101,7 @@ export default function Navbar() {
               <button
                 onClick={connect}
                 disabled={isConnecting}
-                className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border border-violet-500/30 rounded-xl transition-all shadow-md shadow-violet-950/20"
+                className="px-4 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-500 border border-violet-500/30 rounded-xl transition-all shadow-md shadow-violet-950/20"
               >
                 {isConnecting ? "Connecting..." : "Connect Wallet"}
               </button>
